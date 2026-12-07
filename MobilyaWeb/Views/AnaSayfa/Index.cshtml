@@ -1,0 +1,91 @@
+﻿@model IEnumerable<Urunler>
+
+@{
+    ViewData["Title"] = "Anasayfa";
+}
+
+<div class="products-grid">
+    <article class="product-card">
+        <div class="product-image-frame">
+            <img class="product-image" src="@Url.Content("~/img/ham-mdf.png")" alt="Ham mdf ürün resmi" onerror="this.hidden = true; this.nextElementSibling.hidden = false;" />
+            <div class="product-image-placeholder" hidden>resim wwwroot/img/ konumunda bulunamadı.</div>
+        </div>
+        <div class="product-details">
+            <h2>Ham mdf</h2>
+            <p class="product-description">2.10x2.80 m Ham Mdf</p>
+            <p class="product-price">800 TL</p>
+        </div>
+    </article>
+
+    @foreach (var urun in Model)
+    {
+        <article class="product-card">
+            <div class="product-image-frame">
+                @if (!string.IsNullOrWhiteSpace(urun.ResimAdi))
+                {
+                    var resimDosyaAdi = urun.ResimAdi.Trim();
+                    if (string.IsNullOrEmpty(System.IO.Path.GetExtension(resimDosyaAdi)))
+                    {
+                        resimDosyaAdi += ".png";
+                    }
+                    var resimYolu = Url.Content($"~/img/{resimDosyaAdi}");
+                    <img class="product-image" src="@resimYolu" alt="@urun.Ad" onerror="this.hidden = true; this.nextElementSibling.hidden = false;" />
+                    <div class="product-image-placeholder" hidden>Resim bulunamadı: wwwroot/img/@resimDosyaAdi</div>
+                }
+                else
+                {
+                    <div class="product-image-placeholder">Bu ürün için veritabanına resim adı girilmemiş.</div>
+                }
+            </div>
+
+            <div class="product-details">
+                <h2>@urun.Ad</h2>
+                <p class="product-description">@urun.Aciklama</p>
+                <p class="product-price">@urun.Fiyat.ToString("N0") TL</p>
+
+                @* Silme butonu *@
+                <div class="text-end">
+                    <button type="button" class="btn btn-danger btn-sm"
+                            data-bs-toggle="modal"
+                            data-bs-target="#silModal-@urun.Id">
+                        Sil
+                    </button>
+                </div>
+            </div>
+        </article>
+
+        
+        <div class="modal fade" id="silModal-@urun.Id" tabindex="-1">
+            <div class="modal-dialog">
+                <div class="modal-content">
+
+                    <div class="modal-header">
+                        <h1 class="modal-title fs-5">Ürün Sil</h1>
+                        <button type="button" class="btn-close"
+                                data-bs-dismiss="modal"></button>
+                    </div>
+
+                    <div class="modal-body">
+                        @urun.Ad adlı ürünü silmek istediğinize emin misiniz?
+                    </div>
+
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary"
+                                data-bs-dismiss="modal">
+                            Vazgeç
+                        </button>
+
+                        <form asp-controller="AnaSayfa" asp-action="Sil" method="post">
+                            <input type="hidden" name="id" value="@urun.Id" />
+
+                            <button type="submit" class="btn btn-danger">
+                                Sil
+                            </button>
+                        </form>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    }
+</div>
